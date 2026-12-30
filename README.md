@@ -13,7 +13,7 @@ The piece explores the border between physical reality and digital consciousness
 ## Technical stack
 
 - **Platform:** a single HTML file, WebGL 1.0, no external dependencies. Optimized for mobile Safari (iPhone).
-- **Rendering:** real-time ray marching in a fragment shader (about 110 steps per pixel), adaptive resolution, WebGL context-loss recovery.
+- **Rendering:** real-time ray marching in a fragment shader (110 steps per pixel), adaptive resolution, WebGL context-loss recovery.
 - **Gravity:** light bending inspired by Schwarzschild null geodesics (horizon r = 1, photon sphere r = 1.5).
 - **Accretion disk:** begins at 3 r_s, Keplerian rotation, Doppler beaming and gravitational redshift.
 - **Singularity Armor:** a segmented obsidian shell with gold veins and counter-rotating plates.
@@ -29,7 +29,11 @@ Mathematical notation used in the project, including the Riemann hypothesis nota
 
 ## How to run
 
-The site is `index.html`. The interactive V3 piece will be added as `genesis.html`; open it in any modern browser (on iPhone, tap once to enable sound).
+Open `genesis.html` in any modern browser (on iPhone, tap the start button, then SOUND to enable audio). The site is `index.html`.
+
+## Accessibility
+
+The visuals avoid flashing faster than 3 times per second. The site animation respects the system setting for reduced motion.
 
 ## Contact
 

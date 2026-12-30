@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050505">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>GENESIS Ω · OSCAR EDITION</title>
+<title>GENESIS Ω · Dream The Muse</title>
 <style>
 :root{color-scheme:dark;--gold:#ffbf00;--obsidian:#050505;--line:rgba(255,191,0,.2)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -60,7 +60,7 @@ button.on{background:var(--gold);color:#000}
 <div class="name-proj" id="nameProj"><h2>DREAM THE MUSE</h2></div>
 <div class="start" id="start">
   <h1>GENESIS Ω</h1>
-  <p>Live Audiovisual Instrument for SIGGRAPH 2027<br>Schwarzschild Lensing · 105.2 Hz Resonance · Reality-1 Alignment</p>
+  <p>Live Audiovisual Instrument<br>Schwarzschild-inspired lensing · 105.2 Hz tone</p>
   <button class="primary" id="go">ACTIVATE SYNC</button>
   <small>Drag — orbit · Pinch — zoom · Double tap — auto orbit<br>Sound: use headphones; iPhone silent switch mutes Web Audio.</small>
 </div>
@@ -199,7 +199,7 @@ void main(){
         float shell=exp(-pow((l-0.75)/0.38,2.0));
         vec3 n=o/max(l,0.001);
         float bars=step(0.55,abs(sin(atan(n.y,n.x)*7.0+uTime*4.0+sd)))*step(0.55,abs(sin(n.z*7.0+sd)));
-        float gate=step(0.86,hash(vec3(sd,floor(uTime*6.0+sd),sd)));
+        float gate=step(0.86,hash(vec3(sd,floor(uTime*2.0+sd),sd)));
         vec3 tint=mix(vec3(0.50,0.30,0.95),vec3(1.0,0.50,0.12),mod(sd,2.0));
         float flick=0.55+0.45*sin(uTime*4.0+sd*2.0);
         acc+=tint*shell*(0.12+0.88*bars)*(1.0+1.6*gate)*flick*0.5*T;
