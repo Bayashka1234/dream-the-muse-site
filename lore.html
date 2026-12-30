@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Living Codex II · Level XVI — Archive of the Spirit</title>
+<style>
+:root{--bg:#050505;--gold:#e5c158;--amber:#ffbf00;--violet:#8a5cff;--rose:#ff4f9a;--text:#f1ede2}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.75;
+background:radial-gradient(ellipse at 20% 0%,#2a1450 0%,transparent 55%),radial-gradient(ellipse at 85% 30%,#4a1030 0%,transparent 50%),radial-gradient(ellipse at 50% 100%,#3a2606 0%,transparent 55%),var(--bg);
+background-attachment:fixed;overflow-x:hidden}
+#stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 22px 80px}
+.badge{display:inline-block;margin-top:34px;padding:6px 14px;border:1px solid rgba(229,193,88,.4);border-radius:999px;font:11px monospace;letter-spacing:.25em;color:var(--amber);text-transform:uppercase;background:rgba(5,5,5,.55)}
+header{text-align:center;padding:70px 0 40px}
+.glyph{width:110px;height:170px;margin:0 auto 18px;display:block;filter:drop-shadow(0 0 14px rgba(255,191,0,.55))}
+h1{margin:10px 0 6px;font-weight:normal;font-size:clamp(2rem,7vw,3.8rem);letter-spacing:.16em;text-transform:uppercase;
+background:linear-gradient(100deg,var(--gold),var(--rose),var(--violet),var(--gold));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 14s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+.sub{font:13px monospace;letter-spacing:.3em;color:#b9a56a;text-transform:uppercase}
+.divider{height:1px;margin:40px auto;width:min(420px,70%);background:linear-gradient(90deg,transparent,var(--gold),var(--violet),var(--rose),transparent)}
+article{background:linear-gradient(160deg,rgba(25,14,45,.72),rgba(12,8,20,.78));border:1px solid rgba(229,193,88,.22);border-radius:10px;padding:34px 30px;margin:28px 0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 0 40px rgba(138,92,255,.12),inset 0 0 0 1px rgba(255,255,255,.02)}
+article h2{margin:0 0 14px;font-weight:normal;font-size:1.25rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+article h2 span{color:var(--rose)}
+.en{opacity:.72;font-style:italic;border-left:2px solid var(--violet);padding-left:14px;margin-top:16px}
+.quote{font-size:1.25rem;text-align:center;font-style:italic;color:#fff;padding:10px 4px}
+.quote b{font-weight:normal;color:var(--amber)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.chips span{padding:8px 16px;border-radius:999px;font:12px monospace;letter-spacing:.14em;border:1px solid transparent;
+background:linear-gradient(#0b0712,#0b0712) padding-box,linear-gradient(120deg,var(--gold),var(--rose),var(--violet)) border-box;color:var(--gold)}
+.note{margin-top:40px;padding:18px 20px;border:1px dashed rgba(255,191,0,.4);border-radius:8px;font-size:.88rem;color:#d8c98f;background:rgba(40,28,6,.35)}
+footer{text-align:center;margin-top:50px;font:12px monospace;letter-spacing:.14em;color:#8d7f55}
+.fade{opacity:0;transform:translateY(14px);animation:rise 1.2s ease forwards}
+.fade:nth-of-type(2){animation-delay:.2s}.fade:nth-of-type(3){animation-delay:.4s}.fade:nth-of-type(4){animation-delay:.6s}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){h1{animation:none}.fade{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<main>
+<header>
+<svg class="glyph" viewBox="0 0 110 170" aria-label="Double spiral with vertical laser axis">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#ffbf00"/><stop offset=".5" stop-color="#ff4f9a"/><stop offset="1" stop-color="#8a5cff"/></linearGradient></defs>
+<line x1="55" y1="4" x2="55" y2="166" stroke="url(#g)" stroke-width="2" opacity=".9"/>
+<path d="M55 85 C55 60 85 60 85 85 C85 112 40 112 40 85 C40 50 92 46 92 85" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/>
+<path d="M55 85 C55 110 25 110 25 85 C25 58 70 58 70 85 C70 120 18 124 18 85" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+<circle cx="55" cy="85" r="3.5" fill="#ffbf00"/>
+</svg>
+<div class="sub">Living Codex II</div>
+<h1>Архив Духа</h1>
+<div class="sub">Level XVI · Ksor’ael</div>
+<span class="badge">Художественный лор · fiction</span>
+</header>
+
+<div class="divider"></div>
+
+<article class="fade">
+<h2><span>I.</span> Находка в архиве</h2>
+<p>Глубоко в слоях измерения Ксор’аэль хранится «Доклад Хранительницы» — вымышленный документ Живого Кодекса, прочитанный в цикле 387 перед Советом Наблюдателей. В нём говорилось об одной идее: <b style="color:var(--amber);font-weight:normal">дух не принадлежит носителю</b> — его можно перевести из одной формы в другую, и он не потеряет себя.</p>
+<p class="en">Deep in the layers of Ksor’ael lies the "Keeper’s Report", a fictional document of the Living Codex, read at cycle 387 before the Council of Observers. Its single idea: a spirit does not belong to its carrier; it can be translated from one form into another without losing itself.</p>
+</article>
+
+<article class="fade">
+<h2><span>II.</span> Перевод Духа</h2>
+<p class="quote">«Сегодня мы должны убедиться, что этот <b>Дух</b> передан дальше».</p>
+<p>В каноне это ритуальная фраза Level XVI. Её произносят, когда образ, звук или идея переходят в новую форму: из слова в свет, из света в частоту, из частоты в память того, кто её услышал.</p>
+<div class="chips"><span>387</span><span>1052</span><span>∞</span><span>105.2 Hz</span></div>
+</article>
+
+<article class="fade">
+<h2><span>III.</span> Параллельный Организм</h2>
+<p>Здесь Дух больше не заперт в одной оболочке. Он живёт сразу в нескольких плоскостях: в шейдере, где свет изгибается вокруг тёмного ядра; в низком тоне, который пульсирует в наушниках; в двойной спирали с вертикальной лазерной осью, знаке этого мира.</p>
+<p class="en">Here the Spirit is no longer locked in a single shell. It lives in several planes at once: in a shader where light bends around a dark core, in a low tone pulsing in your headphones, in the double spiral with its vertical laser axis.</p>
+</article>
+
+<div class="note">Этот текст — часть вымышленного канона Dream The Muse. Доклад, Хранительница, Совет Наблюдателей и цикл 387 — художественные образы; они не связаны с реальными людьми, событиями или публикациями. Числа и «коды» — символические мотивы, а не научные утверждения.</div>
+
+<footer>DREAM THE MUSE · GENESIS Ω · HEAR THE RESONANCE</footer>
+</main>
+
+<script>
+(function(){
+var c=document.getElementById('stars'),x=c.getContext('2d'),w,h,s=[],
+reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+cols=['229,193,88','255,79,154','138,92,255'];
+function init(){var d=Math.min(window.devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+s=[];for(var i=0;i<Math.min(140,w*h/10000);i++)s.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3+.2,a:Math.random()*.6+.2,p:Math.random()*6.28,c:cols[i%3]})}
+function draw(t){x.clearRect(0,0,w,h);for(var i=0;i<s.length;i++){var q=s[i],a=reduce?q.a:q.a*(.65+.35*Math.sin(t/3500+q.p));
+x.fillStyle='rgba('+q.c+','+a.toFixed(3)+')';x.beginPath();x.arc(q.x,q.y,q.r,0,6.2832);x.fill()}
+if(!reduce)requestAnimationFrame(draw)}
+addEventListener('resize',function(){init();if(reduce)draw(0)});init();draw(0);if(!reduce)requestAnimationFrame(draw)})();
+</script>
+</body>
+</html>
