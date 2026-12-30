@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GENESIS Ω · OSCAR EDITION</title>
+<style>
+:root{color-scheme:dark;--gold:#ffbf00;--obsidian:#050505;--line:rgba(255,191,0,.2)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--obsidian);color:#f4f1e9;font-family:Georgia,serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.hud{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:4;font:11px monospace;color:var(--gold);text-shadow:0 0 10px #000;pointer-events:none}
+.timer{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:4;font:22px monospace;color:var(--gold);pointer-events:none}
+.console{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));z-index:5;width:min(1000px,94vw);background:rgba(5,5,5,.85);border:1px solid var(--line);padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.console label{font-size:10px;letter-spacing:.1em;color:var(--gold);display:block;margin-bottom:5px}
+input[type=range]{width:100%;accent-color:var(--gold);height:28px}
+.row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{border:1px solid var(--line);background:#000;color:var(--gold);padding:10px 14px;font:10px monospace;letter-spacing:.1em;cursor:pointer;transition:.2s;min-height:44px}
+button:hover{border-color:var(--gold);background:#111}
+button.on{background:var(--gold);color:#000}
+.start{position:fixed;inset:0;z-index:9;background:radial-gradient(circle at center,#1a1005,#050505);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
+.start h1{font-size:clamp(30px,8vw,80px);color:var(--gold);letter-spacing:.3em;margin:0;text-indent:.3em}
+.start p{color:#888;max-width:500px;line-height:1.6}
+.start small{color:#666;margin-top:14px;font:11px monospace;max-width:420px;line-height:1.5}
+.primary{border:2px solid var(--gold);background:transparent;color:var(--gold);padding:20px 40px;font-size:14px;margin-top:30px;letter-spacing:.2em;min-height:56px}
+.primary:hover{background:var(--gold);color:#000}
+.name-proj{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;opacity:0;transition:opacity 2s;padding:0 3vw}
+.name-proj h2{font-size:clamp(18px,6vw,64px);white-space:nowrap;color:var(--gold);letter-spacing:.28em;text-indent:.28em;text-shadow:0 0 30px var(--gold),0 0 8px #000;margin:0;text-align:center;line-height:1.2}
+#err{position:fixed;left:10px;right:10px;top:60px;z-index:20;color:#f66;font:11px monospace;white-space:pre-wrap;pointer-events:none}
+@media(max-width:760px){
+  .console{grid-template-columns:1fr 1fr;gap:8px;padding:9px}
+  .console .row button{padding:9px 10px;font-size:9px}
+  .hud{font-size:10px}
+  .start{padding:26px}
+  .start p{font-size:13px}
+}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="err"></div>
+<div class="hud">GENESIS Ω // ARCHITECT 1052<br>RESONANCE: 105.2 HZ<br><span id="fps">FPS --</span><br>PHYSICALLY INSPIRED · NOT A SCIENTIFIC SIMULATION</div>
+<div class="timer" id="timer">6:00</div>
+<div class="console">
+  <div><label>SINGULARITY POWER</label><input id="sPower" type="range" min="0" max="100" value="50"></div>
+  <div><label>ARMOR INTEGRITY</label><input id="sArmor" type="range" min="0" max="100" value="0"></div>
+  <div><label>CYBER AMBER PULSE</label><input id="sPulse" type="range" min="0" max="100" value="30"></div>
+  <div class="row">
+    <button data-ch="1">I DARKNESS</button>
+    <button data-ch="2">II FRACTAL CATHEDRAL</button>
+    <button data-ch="5">V SHADOW MIMICRY</button>
+    <button data-ch="6">VI SINGULARITY ARMOR</button>
+    <button id="bSnd">SOUND: OFF</button>
+  </div>
+</div>
+<div class="name-proj" id="nameProj"><h2>DREAM THE MUSE</h2></div>
+<div class="start" id="start">
+  <h1>GENESIS Ω</h1>
+  <p>Live Audiovisual Instrument for SIGGRAPH 2027<br>Schwarzschild Lensing · 105.2 Hz Resonance · Reality-1 Alignment</p>
+  <button class="primary" id="go">ACTIVATE SYNC</button>
+  <small>Drag — orbit · Pinch — zoom · Double tap — auto orbit<br>Sound: use headphones; iPhone silent switch mutes Web Audio.</small>
+</div>
+
+<script id="vs" type="x-shader/x-vertex">
+attribute vec2 a;
+void main(){ gl_Position = vec4(a,0.0,1.0); }
+</script>
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 uRes;
+uniform vec3 uCam, uLook;
+uniform float uTime, uPower, uArmor, uPulse, uScene;
+#define PI 3.14159265
+#define STEPS 110
+#define K 0.12
+#define R_ARMOR 1.9
+float hash(vec3 p){ p=fract(p*0.1031); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z); }
+float noise(vec2 p){
+  vec2 i=floor(p), f=fract(p);
+  f=f*f*(3.0-2.0*f);
+  float a=hash(vec3(i,0.0)), b=hash(vec3(i+vec2(1.0,0.0),0.0));
+  float c=hash(vec3(i+vec2(0.0,1.0),0.0)), d=hash(vec3(i+vec2(1.0,1.0),0.0));
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
+}
+mat2 rot(float a){ float s=sin(a),c=cos(a); return mat2(c,-s,s,c); }
+
+vec4 armorShade(vec3 q){
+  vec3 d=normalize(q);
+  vec3 a=d;
+  a.xz*=rot(uTime*0.22);
+  a.xy*=rot(0.35+sin(uTime*0.17)*0.25);
+  float lat=asin(clamp(a.y,-1.,1.));
+  float lon=atan(a.z,a.x);
+  float rows=10.0;
+  float ri=floor((lat/PI+0.5)*rows);
+  float rf=fract((lat/PI+0.5)*rows);
+  lon+=uTime*(0.15+0.06*mod(ri,2.0))+(mod(ri,2.0)*PI/rows);
+  float cols=16.0;
+  float cf=fract(lon/(2.0*PI)*cols);
+  float gapLat=smoothstep(0.40,0.47,abs(rf-0.5));
+  float gapLon=smoothstep(0.42,0.47,abs(cf-0.5));
+  float gap=max(gapLat,gapLon);
+  if(gap>0.98) return vec4(0.0);
+  float edge=1.0-smoothstep(0.0,0.035,min(0.47-abs(rf-0.5),0.47-abs(cf-0.5)));
+  float vn=noise(vec2(lon*9.0+ri*3.0,lat*14.0-uTime*0.3));
+  float veins=smoothstep(0.80,0.93,vn)*0.55;
+  vec3 base=vec3(0.010,0.009,0.014);
+  vec3 gold=vec3(0.95,0.66,0.16);
+  vec3 col=base+gold*(veins+edge*0.35);
+  float alpha=1.0-gap*0.35;
+  return vec4(col,alpha);
+}
+
+void main(){
+  vec2 uv=(gl_FragCoord.xy-0.5*uRes)/uRes.y;
+  vec3 f=normalize(uLook-uCam);
+  vec3 r=normalize(cross(vec3(0,1,0),f));
+  vec3 u=cross(f,r);
+  vec3 v=normalize(f*1.5+r*uv.x+u*uv.y);
+  vec3 p=uCam, acc=vec3(0.0);
+  float T=1.0;
+  float minD=100.0;
+  float prevD=length(p);
+  bool esc=false;
+  vec3 hv0=cross(p,v);
+  float h2=dot(hv0,hv0);
+  float pulse=0.5+0.5*sin(uTime*0.35);
+  vec3 amber=vec3(1.0,0.75,0.0);
+  const float R_IN=3.0;
+  const float R_OUT=8.0;
+
+  for(int i=0;i<STEPS;i++){
+    float dist=length(p);
+    minD=min(minD,dist);
+
+    if(dist>30.0 && dot(p,v)>0.0){ esc=true; break; }
+
+    // Armor shell: both inward AND outward crossings
+    if(uArmor>0.01 && ((prevD>R_ARMOR && dist<=R_ARMOR) || (prevD<=R_ARMOR && dist>R_ARMOR))){
+      vec3 q=normalize(p)*R_ARMOR;
+      vec4 sh=armorShade(q);
+      vec3 lit=sh.rgb*(0.35+0.9*uArmor);
+      lit+=vec3(1.0,0.62,0.15)*0.10*uArmor;
+      acc+=lit*T;
+      T*=(1.0-sh.a);
+      if(T<0.02) break;
+    }
+    prevD=dist;
+
+    if(dist<1.0){ T=0.0; break; }
+    float dt=clamp(K*(dist-0.9),0.02,1.0);
+    if(uArmor>0.01 && abs(dist-R_ARMOR)<0.6) dt=min(dt,0.12);
+    v-=1.5*h2*p/pow(dist,5.0)*dt;
+    v=normalize(v); // null geodesic: keep |v|=1 (fixes Euler drift)
+    vec3 pn=p+v*dt;
+    if(p.y*pn.y<0.0){
+      vec3 hit=mix(p,pn,abs(p.y)/(abs(p.y)+abs(pn.y)+1e-5));
+      float rr=length(hit.xz);
+      if(rr>R_IN&&rr<R_OUT){
+        float omega=sqrt(0.5/(rr*rr*rr));
+        float ang=atan(hit.z,hit.x);
+        float spin=ang-uTime*omega*6.0;
+        float fil=noise(vec2(spin*1.2,rr*45.0))*0.5
+                 +noise(vec2(spin*2.5,rr*90.0))*0.3
+                 +noise(vec2(spin*0.6,rr*22.0))*0.2;
+        fil=smoothstep(0.35,0.85,fil);
+        float body=0.2+0.8*fil;
+        float edge=smoothstep(R_IN,R_IN+0.35,rr)*(1.0-smoothstep(R_OUT-1.2,R_OUT,rr));
+        float inner=1.0+1.5*exp(-(rr-R_IN)*2.5);
+        float temp=clamp(1.0-(rr-R_IN)/(R_OUT-R_IN),0.0,1.0);
+        vec3 hot=mix(vec3(1.0,0.45,0.0),vec3(1.0,0.95,0.7),temp*temp);
+        // orbital speed measured by a static observer: beta = sqrt(M/(r-2M)), M=0.5, r_s=1
+        vec3 vdir=normalize(vec3(-hit.z,0.0,hit.x));
+        float beta=min(sqrt(0.5/(rr-1.0)),0.95);
+        float gamma=inversesqrt(1.0-beta*beta);
+        float cosT=dot(vdir,-v);
+        float D=1.0/max(gamma*(1.0-beta*cosT),0.02);
+        // gravitational redshift of emitter
+        float gz=sqrt(max(1.0-1.0/rr,0.0));
+        acc+=hot*edge*body*inner*pow(D*gz,3.0)*(0.3+uPower*1.5)*T*0.5;
+      }
+    }
+    p=pn;
+    if(uScene>=2.0&&uScene<5.0){
+      float cath=abs(sin(p.x*1.3)*sin(p.y*1.3)*sin(p.z*1.3));
+      acc+=vec3(0.9,0.55,0.05)*(1.0-smoothstep(0.0,0.035,cath))*0.006*T;
+    }
+    // Shadow mimicry: only evaluate near the spheres' region (perf on iPhone), 4 spheres
+    if(uScene>=5.0 && uScene<6.0 && dist<9.0){
+      for(float j=0.0;j<4.0;j++){
+        float sd=floor(j*41.0)+7.0;
+        vec3 c=vec3(sin(uTime*0.37+sd)*5.2, sin(uTime*0.29+sd*1.3)*2.6, cos(uTime*0.35+sd)*5.2);
+        vec3 o=p-c;
+        float l=length(o);
+        float shell=exp(-pow((l-0.75)/0.38,2.0));
+        vec3 n=o/max(l,0.001);
+        float bars=step(0.55,abs(sin(atan(n.y,n.x)*7.0+uTime*4.0+sd)))*step(0.55,abs(sin(n.z*7.0+sd)));
+        float gate=step(0.86,hash(vec3(sd,floor(uTime*6.0+sd),sd)));
+        vec3 tint=mix(vec3(0.50,0.30,0.95),vec3(1.0,0.50,0.12),mod(sd,2.0));
+        float flick=0.55+0.45*sin(uTime*4.0+sd*2.0);
+        acc+=tint*shell*(0.12+0.88*bars)*(1.0+1.6*gate)*flick*0.5*T;
+      }
+    }
+  }
+  float pd=(minD-1.5)*10.0;
+  acc+=vec3(1.0,0.8,0.4)*exp(-pd*pd)*0.5*(1.0-0.75*uArmor);
+  if(esc && T>0.0){ vec3 vd=normalize(v); float st=pow(hash(floor(vd*600.0)),40.0); acc+=vec3(st)*T; }
+  acc+=amber*pulse*uPulse*0.02/max(length(uv),0.05);
+  vec3 col=1.0-exp(-acc*2.0);
+  gl_FragColor=vec4(col,1.0);
+}
+</script>
+
+<script>
+let gl=null,program=null,canvas=null,U={},startTime=performance.now(),chapter=1;
+let yaw=0,pitch=0.2,dist=11,auto=true,yawBase=0,scale=1,running=false,ctxLost=false;
+let frames=0,lastFps=performance.now();
+let audioCtx=null;
+const $=id=>document.getElementById(id);
+const err=m=>{ $('err').textContent += m + '\n'; };
+
+function sh(type,src){
+  const s=gl.createShader(type);
+  gl.shaderSource(s,src);
+  gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){
+    err(gl.getShaderInfoLog(s)||'shader error');
+    gl.deleteShader(s);
+    return null;
+  }
+  return s;
+}
+function resize(){
+  if(!gl) return;
+  const dpr=Math.min(window.devicePixelRatio||1,2)*scale;
+  canvas.width=Math.max(2,Math.floor(window.innerWidth*dpr*0.75));
+  canvas.height=Math.max(2,Math.floor(window.innerHeight*dpr*0.75));
+  gl.viewport(0,0,canvas.width,canvas.height);
+}
+function buildProgram(){
+  const vs=sh(gl.VERTEX_SHADER,$('vs').textContent);
+  const fs=sh(gl.FRAGMENT_SHADER,$('fs').textContent);
+  if(!vs||!fs) return false;
+  program=gl.createProgram();
+  gl.attachShader(program,vs);
+  gl.attachShader(program,fs);
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){ err(gl.getProgramInfoLog(program)||'link error'); return false; }
+  gl.useProgram(program);
+  const b=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,b);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const a=gl.getAttribLocation(program,'a');
+  gl.enableVertexAttribArray(a);
+  gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  ['uRes','uCam','uLook','uTime','uPower','uArmor','uPulse','uScene'].forEach(n=>{ U[n]=gl.getUniformLocation(program,n); });
+  return true;
+}
+function initGL(){
+  canvas=$('gl');
+  gl=canvas.getContext('webgl')||canvas.getContext('experimental-webgl');
+  if(!gl){ err('WebGL not supported'); return false; }
+  canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); ctxLost=true; });
+  canvas.addEventListener('webglcontextrestored',()=>{ ctxLost=false; if(buildProgram()) resize(); });
+  if(!buildProgram()) return false;
+  window.addEventListener('resize',resize);
+  window.addEventListener('orientationchange',()=>setTimeout(resize,200));
+  resize();
+  return true;
+}
+function setChapter(n){
+  chapter=n;
+  const on=(n===6);
+  $('sArmor').value = on ? 100 : 0;
+  $('nameProj').style.opacity = on ? 1 : 0;
+  document.querySelectorAll('[data-ch]').forEach(b=>b.classList.toggle('on', Number(b.dataset.ch)===n));
+}
+document.querySelectorAll('[data-ch]').forEach(b=>b.addEventListener('click',()=>setChapter(Number(b.dataset.ch))));
+
+// Pointer controls: 1 finger orbit, 2 fingers pinch zoom, double tap = auto orbit
+const ptrs=new Map();
+let pinchD0=0,dist0=11,lastTap=0;
+const pdist=()=>{ const a=[...ptrs.values()]; return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); };
+window.addEventListener('pointerdown',e=>{
+  if(e.target!==canvas) return;
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+  if(ptrs.size===1){ if(auto){ auto=false; } }
+  if(ptrs.size===2){ pinchD0=pdist(); dist0=dist; }
+});
+window.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId);
+  if(!p) return;
+  if(ptrs.size===1){
+    yaw -= (e.clientX-p.x)*0.005;
+    pitch = Math.max(-1.3, Math.min(1.3, pitch + (e.clientY-p.y)*0.005));
+    p.x=e.clientX; p.y=e.clientY;
+  } else if(ptrs.size===2){
+    p.x=e.clientX; p.y=e.clientY;
+    const d=pdist();
+    if(pinchD0>10) dist=Math.max(6,Math.min(25,dist0*pinchD0/d));
+  }
+});
+function endPtr(e){
+  const had=ptrs.has(e.pointerId);
+  ptrs.delete(e.pointerId);
+  if(e.type==='pointerup' && had && e.target===canvas && ptrs.size===0){
+    const t=performance.now();
+    if(t-lastTap<300){ yawBase=yaw-(t-startTime)/1000*0.2; auto=true; lastTap=0; }
+    else lastTap=t;
+  }
+}
+window.addEventListener('pointerup',endPtr);
+window.addEventListener('pointercancel',endPtr);
+window.addEventListener('wheel',e=>{ dist = Math.max(6, Math.min(25, dist + e.deltaY*0.01)); },{passive:true});
+window.addEventListener('dblclick',()=>{ yawBase=yaw-(performance.now()-startTime)/1000*0.2; auto=true; });
+['gesturestart','gesturechange','gestureend'].forEach(n=>window.addEventListener(n,e=>e.preventDefault()));
+
+function render(){
+  requestAnimationFrame(render);
+  if(ctxLost) return;
+  const now=performance.now(), time=(now-startTime)/1000;
+  if(auto) yaw = time*0.2 + yawBase;
+  const dd=Math.max(6,dist);
+  const cp=[Math.sin(yaw)*Math.cos(pitch)*dd, Math.sin(pitch)*dd, Math.cos(yaw)*Math.cos(pitch)*dd];
+  gl.uniform2f(U.uRes,canvas.width,canvas.height);
+  gl.uniform1f(U.uTime,time);
+  gl.uniform1f(U.uScene,chapter);
+  gl.uniform3fv(U.uCam,cp);
+  gl.uniform3fv(U.uLook,[0,0,0]);
+  gl.uniform1f(U.uPower,$('sPower').value/100);
+  gl.uniform1f(U.uArmor,$('sArmor').value/100);
+  gl.uniform1f(U.uPulse,$('sPulse').value/100);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+
+  frames++;
+  if(now-lastFps>1000){
+    const fps=frames*1000/(now-lastFps);
+    $('fps').textContent='FPS '+Math.round(fps);
+    // adaptive resolution: skip warm-up, allow going down AND back up
+    if(time>3){
+      if(fps<30 && scale>0.5){ scale=Math.max(0.5,scale*0.85); resize(); }
+      else if(fps>57 && scale<1){ scale=Math.min(1,scale*1.08); resize(); }
+    }
+    frames=0; lastFps=now;
+  }
+  const rem=Math.max(0,360-Math.floor(time));
+  $('timer').textContent=Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0');
+}
+
+$('bSnd').onclick=()=>{
+  if(!audioCtx){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return;
+    audioCtx=new AC();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const master=audioCtx.createGain();
+    master.gain.value=0.12;
+    master.connect(audioCtx.destination);
+    [1,2,3].forEach(h=>{
+      const o=audioCtx.createOscillator();
+      o.frequency.value=105.2*h;
+      const g=audioCtx.createGain();
+      // phone speakers roll off below ~150 Hz: lift harmonics
+      g.gain.value=(h===1?0.5:0.35);
+      o.connect(g); g.connect(master); o.start();
+    });
+    const lfo=audioCtx.createOscillator(), lg=audioCtx.createGain();
+    lfo.frequency.value=0.1; lg.gain.value=0.05;
+    lfo.connect(lg); lg.connect(master.gain); lfo.start();
+    $('bSnd').textContent='SOUND: ON';
+  } else {
+    audioCtx.close(); audioCtx=null; $('bSnd').textContent='SOUND: OFF';
+  }
+};
+
+$('go').onclick=()=>{
+  $('start').style.display='none';
+  if(initGL()){
+    setChapter(1);
+    startTime=performance.now();
+    requestAnimationFrame(render);
+  } else {
+    $('err').style.display='block'; $('start').style.display='flex';
+  }
+};
+</script>
+</body>
+</html>
